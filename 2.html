@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>CUONG Luxury Men Fashion</title>
+
+<style>
+:root{
+--dark:#111;
+--gold:#caa24d;
+--light:#f5f5f5;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Segoe UI,Arial;
+background:var(--light);
+transition:.3s;
+}
+.dark-mode{background:#000;color:#eee}
+
+/* ===== HEADER ===== */
+header{
+background:var(--dark);
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 40px;
+position:sticky;
+top:0;
+z-index:10;
+}
+.logo{
+color:var(--gold);
+font-size:26px;
+font-weight:800;
+border:2px solid var(--gold);
+padding:5px 15px;
+}
+nav{display:flex;gap:15px;align-items:center}
+nav input{padding:6px;border-radius:5px;border:none}
+nav span{cursor:pointer}
+
+/* ===== BANNER ===== */
+.banner{
+background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),
+url("https://images.unsplash.com/photo-1521335629791-ce4aec67dd53") center/cover;
+color:white;
+text-align:center;
+padding:90px 20px;
+}
+
+/* ===== SECTION ===== */
+.section{padding:40px;text-align:center}
+
+/* ===== PRODUCT ===== */
+.product-list{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:25px;
+}
+.product{
+background:white;
+border-radius:12px;
+box-shadow:0 8px 20px rgba(0,0,0,.15);
+padding-bottom:12px;
+transition:.3s;
+}
+.product:hover{
+transform:translateY(-8px);
+box-shadow:0 15px 30px rgba(0,0,0,.25);
+}
+.product img{
+width:100%;
+height:240px;
+object-fit:cover;
+border-radius:12px 12px 0 0;
+}
+.price{color:var(--gold);font-weight:bold}
+
+/* ===== BUTTON ===== */
+button{
+background:var(--dark);
+color:white;
+border:none;
+padding:8px 12px;
+cursor:pointer;
+border-radius:6px;
+transition:.3s;
+}
+button:hover{background:var(--gold)}
+
+/* ===== BADGE ===== */
+.badge{
+background:red;
+color:white;
+border-radius:50%;
+padding:2px 6px;
+font-size:12px;
+}
+
+/* ===== POPUP BOX ===== */
+.box{
+position:fixed;
+background:white;
+box-shadow:0 0 25px rgba(0,0,0,.4);
+padding:15px;
+display:none;
+z-index:40;
+border-radius:12px;
+animation:fade .3s ease;
+}
+@keyframes fade{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:none}
+}
+.box .close{
+float:right;
+cursor:pointer;
+font-weight:bold;
+}
+
+/* ===== CHAT ===== */
+#chatMessages{
+height:200px;
+overflow:auto;
+font-size:14px;
+margin-bottom:6px;
+}
+
+/* ===== STAR ===== */
+.star{font-size:30px;color:#ccc;cursor:pointer}
+.star.active{color:gold}
+
+/* ===== TOAST ===== */
+#toast{
+position:fixed;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+background:#111;
+color:white;
+padding:12px 24px;
+border-radius:30px;
+display:none;
+z-index:200;
+animation:fade .3s;
+}
+
+/* ===== FOOTER ===== */
+footer{
+background:#111;
+color:white;
+text-align:center;
+padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">CUONG</div>
+<nav>
+<input id="search" placeholder="Tìm sản phẩm..." onkeyup="searchProduct()">
+<span onclick="toggleCart()">🛒 <span id="cartCount" class="badge">0</span></span>
+<span onclick="toggleDark()">🌙</span>
+<span onclick="toggleAccount()">☰</span>
+</nav>
+</header>
+
+<!-- MENU -->
+<div id="menuAccount" class="box" style="top:80px;right:20px;width:280px">
+<span class="close" onclick="menuAccount.style.display='none'">❌</span>
+<p><b>Tên:</b> <span id="menuUser"></span></p>
+<p><b>Số dư:</b> <span id="menuWallet"></span> đ</p>
+<p><b>*Nạp tiền tại</b></p>
+<p><b>-Số tài khoản:</b>8891753021</p>
+<p><b>-Ngân hàng:</b>BIDV</p>
+<p><b>-Chủ tài khoản:</b>Đỗ Đức Cường</p>
+<p>-----<b>CHÚ Ý</b>-----</p>
+<p><b>-Nội dung chuyển khoản:</b>tên tài khoản đăng nhập</p>
+
+<input id="menuMoney" placeholder="Số tiền"><br><br>
+<button onclick="menuDeposit()">➕ Nạp</button>
+<button onclick="menuWithdraw()">➖ Rút</button>
+
+<hr>
+
+<input id="menuAddress" placeholder="Địa chỉ giao hàng">
+<button onclick="saveAddress()">💾 Lưu</button>
+<p><b>Địa chỉ:</b> <span id="showAddress"></span></p>
+
+<hr>
+<button onclick="openOrders()">📦 Đơn hàng</button>
+<button onclick="openWishlist()">❤️ Yêu thích</button>
+<button onclick="toggleChat()">💬 Chat</button>
+<button onclick="logout()">🚪 Đăng xuất</button>
+</div>
+
+<section class="banner">
+<h1>CUONG MEN FASHION</h1>
+<p>Luxury – Minimal – Gentleman</p>
+</section>
+
+<section class="section">
+<h2>Sản phẩm</h2>
+<div class="product-list" id="products"></div>
+</section>
+
+<!-- POLICY -->
+<section class="section">
+<h2>Chính sách & Cam kết</h2>
+<ul style="max-width:600px;margin:auto;text-align:left">
+<li>🔁 Đổi trả trong 7 ngày</li>
+<li>🚚 Giao hàng toàn quốc</li>
+<li>🔐 Bảo mật thông tin khách hàng</li>
+<li>💬 Hỗ trợ tư vấn 24/7</li>
+</ul>
+</section>
+
+<!-- CART -->
+<div id="cartBox" class="box" style="top:80px;right:20px;width:300px">
+<span class="close" onclick="cartBox.style.display='none'">❌</span>
+<h3>Giỏ hàng</h3>
+<ul id="cartList"></ul>
+
+<p>Tạm tính: <b><span id="totalText">0</span> đ</b></p>
+
+<input id="voucher" placeholder="Mã giảm giá">
+<button onclick="applyVoucher()">Áp dụng</button>
+<p id="discountText"></p>
+
+<hr>
+<button onclick="checkout()">Thanh toán</button>
+</div>
+
+<!-- ORDER -->
+<div id="orderBox" class="box" style="top:80px;right:340px;width:320px">
+<span class="close" onclick="orderBox.style.display='none'">❌</span>
+<h3>Đơn hàng / Yêu thích</h3>
+<ul id="orderList"></ul>
+</div>
+
+<!-- CHAT -->
+<div id="chatBox" class="box" style="bottom:20px;right:20px;width:300px">
+<span class="close" onclick="chatBox.style.display='none'">❌</span>
+<b>💬 Tư vấn viên</b>
+<div id="chatMessages">
+<p><b>NV:</b> Chào anh, em có thể hỗ trợ gì ạ?</p>
+</div>
+<input id="chatInput" placeholder="Nhập tin nhắn">
+<button onclick="sendChat()">Gửi</button>
+</div>
+
+<!-- RATING -->
+<section class="section">
+<h2>Đánh giá</h2>
+<div>
+<span class="star" onclick="rate(1)">★</span>
+<span class="star" onclick="rate(2)">★</span>
+<span class="star" onclick="rate(3)">★</span>
+<span class="star" onclick="rate(4)">★</span>
+<span class="star" onclick="rate(5)">★</span>
+</div>
+<p id="rateText"></p>
+</section>
+
+<footer>
+<p>📞 0776 312 668</p>
+<p>© 2026 CUONG Luxury Men Fashion</p>
+</footer>
+
+<!-- LOGIN -->
+<div class="box" id="loginModal" style="inset:0;margin:auto;width:300px">
+<h3>Đăng nhập / Đăng ký</h3>
+<input id="loginUser" placeholder="Tài khoản">
+<input id="loginPass" type="password" placeholder="Mật khẩu">
+<button onclick="login()">Đăng nhập</button>
+<button onclick="register()">Đăng ký</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ===== DATA ===== */
+const productsData=[
+{name:"Áo sơ mi",price:350000},
+{name:"Áo thun",price:250000},
+{name:"Quần jean",price:450000},
+{name:"Vest nam",price:1500000},
+{name:"Áo khoác",price:650000},
+{name:"Giày da",price:900000}
+];
+
+let cart=[],total=0,discount=0,currentUser=null;
+
+/* ===== TOAST ===== */
+function showToast(msg){
+toast.innerText=msg;
+toast.style.display="block";
+setTimeout(()=>toast.style.display="none",2200);
+}
+
+/* ===== PRODUCTS ===== */
+function renderProducts(list){
+products.innerHTML="";
+list.forEach(p=>{
+products.innerHTML+=`
+<div class="product">
+<img src="https://via.placeholder.com/300">
+<h4>${p.name}</h4>
+<p class="price">${p.price.toLocaleString()}đ</p>
+<button onclick="addCart('${p.name}',${p.price})">Thêm giỏ</button>
+<button onclick="toggleWish('${p.name}')">❤️</button>
+</div>`;
+});
+}
+renderProducts(productsData);
+
+function searchProduct(){
+renderProducts(productsData.filter(p=>p.name.toLowerCase().includes(search.value.toLowerCase())));
+}
+
+/* ===== CART ===== */
+function addCart(name,price){
+const i=cart.find(x=>x.name===name);
+if(i)i.qty++; else cart.push({name,price,qty:1});
+renderCart();
+showToast("Đã thêm "+name);
+}
+
+function renderCart(){
+cartList.innerHTML="";
+total=0;
+cart.forEach(i=>{
+total+=i.price*i.qty;
+cartList.innerHTML+=`<li>${i.name} x ${i.qty}</li>`;
+});
+totalText.innerText=(total-discount).toLocaleString();
+cartCount.innerText=cart.length;
+}
+
+function toggleCart(){
+cartBox.style.display=cartBox.style.display==="block"?"none":"block";
+}
+
+/* ===== VOUCHER ===== */
+function applyVoucher(){
+discount=0;
+if(voucher.value==="SALE10") discount=total*0.1;
+if(voucher.value==="VIP50") discount=50000;
+discountText.innerText="Giảm: "+discount.toLocaleString()+"đ";
+renderCart();
+}
+
+/* ===== USER ===== */
+function getUser(){return JSON.parse(localStorage.getItem("user_"+currentUser))}
+function saveUser(u){localStorage.setItem("user_"+currentUser,JSON.stringify(u))}
+
+function register(){
+if(localStorage.getItem("user_"+loginUser.value)) return alert("Tài khoản tồn tại");
+localStorage.setItem("user_"+loginUser.value,JSON.stringify({
+password:loginPass.value,
+wallet:0,address:"",
+orders:[],wishlist:[]
+}));
+alert("Đăng ký thành công");
+}
+
+function login(){
+const u=getUser()||JSON.parse(localStorage.getItem("user_"+loginUser.value));
+if(!u||u.password!==loginPass.value) return alert("Sai thông tin");
+currentUser=loginUser.value;
+loginModal.style.display="none";
+}
+
+function toggleAccount(){
+if(!currentUser){loginModal.style.display="block";return;}
+const u=getUser();
+menuUser.innerText=currentUser;
+menuWallet.innerText=u.wallet.toLocaleString();
+showAddress.innerText=u.address||"Chưa có";
+menuAccount.style.display="block";
+}
+
+function logout(){currentUser=null;menuAccount.style.display="none"}
+
+function saveAddress(){
+const u=getUser();
+u.address=menuAddress.value;
+saveUser(u);
+showAddress.innerText=u.address;
+showToast("Đã lưu địa chỉ");
+}
+
+function menuDeposit(){
+const u=getUser();
+u.wallet+=Number(menuMoney.value);
+saveUser(u);
+menuWallet.innerText=u.wallet.toLocaleString();
+showToast("Nạp tiền thành công");
+}
+
+function menuWithdraw(){
+const u=getUser();
+const m=Number(menuMoney.value);
+if(m>u.wallet) return alert("Không đủ tiền");
+u.wallet-=m;
+saveUser(u);
+menuWallet.innerText=u.wallet.toLocaleString();
+showToast("Rút tiền thành công");
+}
+
+/* ===== WISHLIST ===== */
+function toggleWish(name){
+const u=getUser();
+if(u.wishlist.includes(name)){
+u.wishlist=u.wishlist.filter(i=>i!==name);
+showToast("Bỏ yêu thích");
+}else{
+u.wishlist.push(name);
+showToast("Đã yêu thích");
+}
+saveUser(u);
+}
+
+function openWishlist(){
+const u=getUser();
+orderList.innerHTML=(u.wishlist.length?
+u.wishlist.map(w=>`<li>❤️ ${w}</li>`).join(""):"<li>Chưa có</li>");
+orderBox.style.display="block";
+}
+
+/* ===== CHECKOUT ===== */
+function checkout(){
+const u=getUser();
+if(!u.address) return alert("Vui lòng nhập địa chỉ");
+if(total-discount>u.wallet) return alert("Ví không đủ tiền");
+
+u.wallet-=(total-discount);
+u.orders.push({
+date:new Date().toLocaleString(),
+total:total-discount,
+address:u.address,
+status:"⏳ Đang xử lý"
+});
+saveUser(u);
+
+cart=[];discount=0;
+renderCart();
+showToast("Đặt hàng thành công");
+
+setTimeout(()=>updateOrderStatus(0,"🚚 Đang giao"),3000);
+setTimeout(()=>updateOrderStatus(0,"✅ Hoàn thành"),6000);
+}
+
+function updateOrderStatus(i,status){
+const u=getUser();
+if(u.orders[i]){
+u.orders[i].status=status;
+saveUser(u);
+showToast("Đơn hàng: "+status);
+}
+}
+
+function openOrders(){
+const u=getUser();
+orderList.innerHTML=u.orders.map(o=>`
+<li>
+🧾 ${o.date}<br>
+💰 ${o.total.toLocaleString()}đ<br>
+📍 ${o.address}<br>
+🚚 ${o.status}
+</li>`).join("");
+orderBox.style.display="block";
+}
+
+/* ===== CHAT ===== */
+function toggleChat(){
+chatBox.style.display=chatBox.style.display==="block"?"none":"block";
+}
+function sendChat(){
+if(chatInput.value==="")return;
+chatMessages.innerHTML+=`<p><b>Bạn:</b> ${chatInput.value}</p>`;
+chatInput.value="";
+setTimeout(()=>{
+chatMessages.innerHTML+=`<p><b>NV:</b> Dạ shop đã nhận, anh chờ em chút ạ.</p>`;
+},800);
+}
+
+/* ===== RATING ===== */
+function rate(n){
+document.querySelectorAll(".star").forEach((s,i)=>s.classList.toggle("active",i<n));
+rateText.innerText=`Bạn đã đánh giá ${n}/5 sao. Xin cảm ơn!`;
+}
+
+/* ===== DARK ===== */
+function toggleDark(){document.body.classList.toggle("dark-mode")}
+</script>
+
+</body>
+</html>
+
